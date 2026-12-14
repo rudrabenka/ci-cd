@@ -22,8 +22,8 @@ No database, no build step, no fuss.
 │                                                             │
 │  ┌────────────────────┐         ┌────────────────────────┐  │
 │  │ Caddy              │  /health│ FastAPI (uv + uvicorn) │  │
-│  │ :80 / :443         │────────►│ :8000                  │  │
-│  │ • TLS (auto HTTPS) │  /api/* │ • /health              │  │
+│  │ :5050              │────────►│ :8000                  │  │
+│  │ • reverse proxy    │  /api/* │ • /health              │  │
 │  │ • static frontend  │  /docs  │ • /api/*               │  │
 │  │   ./frontend (bind)│         │ • ./backend (bind)     │  │
 │  └────────────────────┘         └────────────────────────┘  │
@@ -32,9 +32,9 @@ No database, no build step, no fuss.
 └─────────────────────────────────────────────────────────────┘
 ```
 
-* **Caddy** is the only published port (80/443). It serves the static
-  frontend directly and reverse-proxies API routes to FastAPI, with
-  automatic Let's Encrypt HTTPS for a real domain.
+* **Caddy** is the only published port (5050). It serves the static
+  frontend directly and reverse-proxies API routes to FastAPI. HTTP
+  only: ports 80/443 are not used, so no Let's Encrypt certificate.
 * **FastAPI** exposes `GET /health` (used by the Compose healthcheck and the
   live status widget on the landing page).
 * **Bind mounts** — `./backend` and `./frontend` are mounted into the
@@ -142,9 +142,8 @@ Created from `.env.sample`. Used by Compose, Caddy and FastAPI.
 |----------------|-------------------|----------------------------------------------------|
 | `APP_NAME`     | `My Awesome App`  | Shown on the landing page and in `GET /health`     |
 | `APP_VERSION`  | `1.0.0`           | Version shown on the page and health endpoint      |
-| `DOMAIN`       | `rudra.msttech.in` | Domain Caddy serves (auto-HTTPS). `localhost` for local test |
-| `HTTP_PORT`    | `80`              | Host port for HTTP                                 |
-| `HTTPS_PORT`   | `443`             | Host port for HTTPS                                |
+| `DOMAIN`       | `rudra.msttech.in` | Hostname the site is served on. `localhost` for local test |
+| `APP_PORT`     | `5050`            | Host port for the site (80/443 are not used)       |
 
 ## API endpoints
 
@@ -174,11 +173,11 @@ nano .env          # set DOMAIN to your real domain (DNS A record -> server IP)
 docker compose up -d --build
 
 # 4. verify
-curl http://127.0.0.1/health     # or: docker compose ps  (api = healthy)
+curl http://127.0.0.1:5050/health     # or: docker compose ps  (api = healthy)
 ```
 
-Point your domain's DNS **A record** at the server IP. Caddy automatically
-requests and renews the Let's Encrypt certificate on first start.
+Point your domain's DNS **A record** at the server IP and open port 5050
+in the firewall. The site is then at `http://rudra.msttech.in:5050`.
 
 ---
 
@@ -270,8 +269,8 @@ docker compose down --volumes          # stop and wipe TLS certs
 | `api` container restarts | `docker compose logs api` — usually a bad `pyproject.toml`/`uv.lock` |
 | Landing page loads, status shows "API unreachable" | `docker compose ps` — API unhealthy? Check `docker compose logs api` |
 | Caddy exits with a domain error | `DOMAIN` empty/invalid in `.env`; use a real domain or `localhost` |
-| HTTPS not issued | DNS A record must point at the server; check `docker compose logs caddy` |
-| Port already in use | Change `HTTP_PORT`/`HTTPS_PORT` in `.env` |
+| Site not reachable | DNS A record must point at the server and port 5050 must be open; check `docker compose logs caddy` |
+| Port already in use | Change `APP_PORT` in `.env` |
 | New `.env` values not applied | `docker compose up -d --force-recreate` |
 
 ## License

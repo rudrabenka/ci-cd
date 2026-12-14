@@ -1,28 +1,18 @@
 # ---------------------------------------------------------------------------
 # Caddy reverse proxy configuration.
 #
-# {$DOMAIN} is read from the container environment (.env -> passed by compose).
+# Ports 80/443 are NOT used. Caddy listens on a single port (5050) inside the
+# container; compose publishes it on the host as ${APP_PORT} (default 5050).
+# Site is reachable at http://<DOMAIN>:5050.
 #
-# Two site blocks share the same routes (imported from the (app) snippet):
-#   http://{$DOMAIN}  -> plain HTTP on :80. Redirects to HTTPS for real
-#                        domains, but serves the site directly on localhost
-#                        (so local testing needs no certificate warnings).
-#   {$DOMAIN}         -> HTTPS on :443: automatic Let's Encrypt certificate
-#                        for a real domain, self-signed local certificate
-#                        when DOMAIN=localhost.
-#
-# The redirect is written by hand because `auto_https disable_redirects`
-# (global option below) also removes the :80 listener Caddy would normally
-# create for a TLS site.
+# Automatic HTTPS is disabled: Let's Encrypt needs port 80 or 443 to be
+# reachable from the internet, which this setup deliberately does not expose.
 # ---------------------------------------------------------------------------
 {
-	# Disable Caddy's built-in HTTP->HTTPS redirect; we provide our own
-	# below so that plain http://localhost works for local testing.
-	auto_https disable_redirects
+	auto_https off
 }
 
-# Shared routes, imported by both site blocks below.
-(app) {
+:5050 {
 	encode zstd gzip
 
 	# ---- FastAPI routes (proxied to the api service) ----
@@ -49,18 +39,4 @@
 	log {
 		output stdout
 	}
-}
-
-# Plain HTTP on :80 -> redirect to HTTPS, except on localhost where the
-# site is served directly (no certificate warnings during local testing).
-http://{$DOMAIN} {
-	@redirect_http expression `{http.request.host} != "localhost" && !{http.request.host}.startsWith("localhost:")`
-	redir @redirect_http https://{http.request.host}{http.request.uri} permanent
-
-	import app
-}
-
-# HTTPS on :443 (Let's Encrypt for a real domain, local cert for localhost).
-{$DOMAIN} {
-	import app
 }
