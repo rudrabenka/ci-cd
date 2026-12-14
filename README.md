@@ -193,16 +193,22 @@ runs `git pull` + `docker compose up -d`. Add these under
 | `SERVER_IP`       | `203.0.113.10`                 | Public IP of your server                      |
 | `SERVER_USER`     | `root`                         | SSH user                                      |
 | `SERVER_SSH_PORT` | `22`                           | SSH port (optional, defaults to 22)           |
-| `SERVER_SSH_KEY`  | `-----BEGIN OPENSSH PRIVATE KEY-----` … | Private key of a `deploy` keypair authorized in `~/.ssh/authorized_keys` on the server |
+| `SERVER_SSH_PASSWORD` | `super-secure-p@ss`        | SSH password of the deploy user on the server |
 | `SERVER_DIR`      | `/opt/my-awesome-app`          | Absolute path of the cloned project on the server |
 
-Generate a dedicated deploy keypair (never reuse your personal key):
+Use the SSH password of the deploy user as the `SERVER_SSH_PASSWORD`
+secret. Password authentication must be enabled on the server — many
+distributions disable it by default:
 
 ```bash
-ssh-keygen -t ed25519 -f deploy_key -N "" -C "github-actions-deploy"
-# public half -> append to the server: cat deploy_key.pub >> ~/.ssh/authorized_keys
-# private half -> paste the file contents into the SERVER_SSH_KEY secret
+# run on the server
+sudo sed -i 's/^#\?PasswordAuthentication.*/PasswordAuthentication yes/' /etc/ssh/sshd_config
+sudo systemctl restart ssh      # Debian/Ubuntu (use: sudo systemctl restart sshd elsewhere)
 ```
+
+> If `/etc/ssh/sshd_config` includes files from `sshd_config.d/`, make sure
+> none of them sets `PasswordAuthentication no`. Use a strong password — it
+> guards your whole server and lives in GitHub's secret store.
 
 ### Reference workflow (`.github/workflows/deploy.yml`)
 
@@ -227,7 +233,7 @@ jobs:
           host: ${{ secrets.SERVER_IP }}
           username: ${{ secrets.SERVER_USER }}
           port: ${{ secrets.SERVER_SSH_PORT || 22 }}
-          key: ${{ secrets.SERVER_SSH_KEY }}
+          password: ${{ secrets.SERVER_SSH_PASSWORD }}
           script: |
             cd ${{ secrets.SERVER_DIR }}
             git pull origin master
