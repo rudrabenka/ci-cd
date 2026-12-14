@@ -1,0 +1,13 @@
+[project]
+name = "backend"
+version = "1.0.0"
+description = "FastAPI backend for the CI/CD demo stack (health check + API)"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.34.0",
+]
+
+# This project is an application, not a distributable package.
+[tool.uv]
+package = false
