@@ -47,7 +47,7 @@ No database, no build step, no fuss.
 | Backend    | Python 3.12, FastAPI, Uvicorn          |
 | Packages   | [uv](https://docs.astral.sh/uv/)       |
 | Frontend   | HTML, CSS, JS, Bootstrap 5 (CDN)       |
-| Proxy/TLS  | Caddy 2                                |
+| Proxy      | Caddy 2                                |
 | Containers | Docker, Docker Compose                 |
 | CI/CD      | GitHub Actions (SSH deploy)            |
 
@@ -93,7 +93,7 @@ docker compose up -d --build
 #    http://localhost/docs       -> FastAPI Swagger UI
 ```
 
-Stop everything: `docker compose down` (add `--volumes` to also drop TLS certs).
+Stop everything: `docker compose down` (add `--volumes` to also remove volumes).
 
 ### Local development without Docker
 
@@ -258,8 +258,8 @@ docker compose logs -f api             # follow backend logs
 docker compose logs -f caddy           # follow proxy logs
 docker compose up -d --build           # deploy after pulling new code
 docker compose up -d --force-recreate  # apply .env changes
-docker compose down                    # stop (keeps TLS certs)
-docker compose down --volumes          # stop and wipe TLS certs
+docker compose down                    # stop
+docker compose down --volumes          # stop and remove volumes
 ```
 
 ## Troubleshooting

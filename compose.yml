@@ -39,14 +39,7 @@ services:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       # Live-bind the frontend files (no rebuild, changes are instant)
       - ./frontend:/srv/frontend:ro
-      # Persistent volumes: TLS certificates + Caddy config
-      - caddy_data:/data
-      - caddy_config:/config
     depends_on:
       api:
         condition: service_healthy
     restart: unless-stopped
-
-volumes:
-  caddy_data:
-  caddy_config:
