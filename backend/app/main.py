@@ -6,12 +6,18 @@ Exposes:
 
 import os
 import time
+import tomllib
+from pathlib import Path
 
 from fastapi import FastAPI
 
 # Everything is configurable through the .env file (passed in by Docker Compose).
 APP_NAME = os.getenv("APP_NAME", "My Awesome App")
-APP_VERSION = os.getenv("APP_VERSION", "1.1.0")
+# Version comes from pyproject.toml (single source of truth, ships with the
+# code on every deploy) instead of a server-side .env value that goes stale.
+APP_VERSION = tomllib.loads(
+    (Path(__file__).resolve().parent.parent / "pyproject.toml").read_text()
+)["project"]["version"]
 STARTED_AT = time.time()
 
 app = FastAPI(title=APP_NAME, version=APP_VERSION)

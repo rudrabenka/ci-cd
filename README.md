@@ -82,7 +82,7 @@ Prerequisites: Docker + Docker Compose v2.
 ```bash
 # 1. configure
 cp .env.sample .env
-#    -> edit APP_NAME, APP_VERSION, DOMAIN (use localhost for a local test)
+#    -> edit APP_NAME, DOMAIN (use localhost for a local test)
 
 # 2. build & run everything with one command
 docker compose up -d --build
@@ -112,7 +112,7 @@ uv run uvicorn app.main:app --reload
 ## How editing content works
 
 1. Change any text, heading, badge or version in **`frontend/index.html`**
-   (spots are marked with `✏️ EDIT:` comments), or `APP_VERSION` in `.env`.
+   (spots are marked with `✏️ EDIT:` comments), or the version in `backend/pyproject.toml` (and `backend/uv.lock`).
 2. Commit and push to `master`:
 
    ```bash
@@ -141,7 +141,6 @@ Created from `.env.sample`. Used by Compose, Caddy and FastAPI.
 | Variable       | Default           | Description                                        |
 |----------------|-------------------|----------------------------------------------------|
 | `APP_NAME`     | `My Awesome App`  | Shown on the landing page and in `GET /health`     |
-| `APP_VERSION`  | `1.1.0`           | Version shown on the page and health endpoint      |
 | `DOMAIN`       | `rudra.msttech.in` | Hostname the site is served on. `localhost` for local test |
 | `APP_PORT`     | `5050`            | Host port for the site (80/443 are not used)       |
 
