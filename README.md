@@ -141,7 +141,7 @@ Created from `.env.sample`. Used by Compose, Caddy and FastAPI.
 | Variable       | Default           | Description                                        |
 |----------------|-------------------|----------------------------------------------------|
 | `APP_NAME`     | `My Awesome App`  | Shown on the landing page and in `GET /health`     |
-| `APP_VERSION`  | `1.0.0`           | Version shown on the page and health endpoint      |
+| `APP_VERSION`  | `1.1.0`           | Version shown on the page and health endpoint      |
 | `DOMAIN`       | `rudra.msttech.in` | Hostname the site is served on. `localhost` for local test |
 | `APP_PORT`     | `5050`            | Host port for the site (80/443 are not used)       |
 

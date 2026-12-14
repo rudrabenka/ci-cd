@@ -11,7 +11,7 @@ from fastapi import FastAPI
 
 # Everything is configurable through the .env file (passed in by Docker Compose).
 APP_NAME = os.getenv("APP_NAME", "My Awesome App")
-APP_VERSION = os.getenv("APP_VERSION", "1.0.0")
+APP_VERSION = os.getenv("APP_VERSION", "1.1.0")
 STARTED_AT = time.time()
 
 app = FastAPI(title=APP_NAME, version=APP_VERSION)
